@@ -58,10 +58,7 @@ metadata <- list(
       Methan = list(type = "auto", `number-prepend` = "", `number-append` = " ppb")
     )
   ),
-  publish = list(
-    `embed-height` = 470L,
-    blocks = list(`get-the-data` = FALSE)
-  ),
+  publish = list(blocks = list(`get-the-data` = FALSE)),
   visualize = list(
     lines = list(
       Methan = list(
@@ -73,12 +70,14 @@ metadata <- list(
         valueLabels = list(first = FALSE, enabled = TRUE)
       )
     ),
-    `custom-colors` = list(Methan = farbe_methan),
+    `color-category` = list(map = list(Methan = farbe_methan)),
     `y-grid` = "on",
     `y-grid-format` = "0,0",
     `y-grid-labels` = "inside",
     `y-grid-label-align` = "left",
     `tooltip-number-format` = "0,0",
+    # Monatswerte: Ohne eigenes Format zeigt der Tooltip nur das Jahr
+    `tooltip-x-format` = "MMMM YYYY",
     `value-labels-format` = "0,0",
     plotHeightMode = "fixed",
     plotHeightFixed = 300L,

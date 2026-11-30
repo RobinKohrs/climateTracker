@@ -91,10 +91,7 @@ for (region in names(regionen)) {
         Oben = spalte_mit_einheit
       )
     ),
-    publish = list(
-      `embed-height` = 500L,
-      blocks = list(`get-the-data` = FALSE)
-    ),
+    publish = list(blocks = list(`get-the-data` = FALSE)),
     visualize = list(
       # Spaltennamen der CSV sind die Schlüssel
       lines = list(
@@ -117,12 +114,12 @@ for (region in names(regionen)) {
         Unten = unsichtbar("üblicher Bereich, unterer Rand"),
         Oben = unsichtbar("üblicher Bereich, oberer Rand")
       ),
-      `custom-colors` = list(
+      `color-category` = list(map = list(
         Ausdehnung = farbe_eis,
         Mittel = farbe_mittel,
         Unten = farbe_mittel,
         Oben = farbe_mittel
-      ),
+      )),
       `custom-area-fills` = list(
         list(
           from = "Unten",
@@ -139,6 +136,9 @@ for (region in names(regionen)) {
       `y-grid-labels` = "inside",
       `y-grid-label-align` = "left",
       `tooltip-number-format` = "0.0",
+      # Tageswerte: Ohne eigenes Format zeigt der Tooltip nur, was an der
+      # Achse steht (Monat oder Jahr)
+      `tooltip-x-format` = "D. MMMM YYYY",
       `value-labels-format` = "0.0",
       plotHeightMode = "fixed",
       plotHeightFixed = 300L

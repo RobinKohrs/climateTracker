@@ -93,10 +93,7 @@ metadata <- list(
       Index = list(type = "auto", `number-prepend` = "", `number-append` = " °C")
     )
   ),
-  publish = list(
-    `embed-height` = 480L,
-    blocks = list(`get-the-data` = FALSE)
-  ),
+  publish = list(blocks = list(`get-the-data` = FALSE)),
   visualize = list(
     lines = list(
       Index = list(
@@ -108,7 +105,7 @@ metadata <- list(
         valueLabels = list(first = FALSE, enabled = TRUE)
       )
     ),
-    `custom-colors` = list(Index = farbe_linie),
+    `color-category` = list(map = list(Index = farbe_linie)),
     # Eine Fläche, zwei Farben: über null El Niño, unter null La Niña
     `custom-area-fills` = list(
       list(
@@ -133,6 +130,9 @@ metadata <- list(
     `y-grid-labels` = "inside",
     `y-grid-label-align` = "left",
     `tooltip-number-format` = "+0.00",
+    # Ohne eigenes Format zeigt der Tooltip nur das Jahr. Der Monat ist
+    # der mittlere des Dreimonatsmittels.
+    `tooltip-x-format` = "MMMM YYYY",
     `value-labels-format` = "+0.0",
     plotHeightMode = "fixed",
     plotHeightFixed = 300L,
