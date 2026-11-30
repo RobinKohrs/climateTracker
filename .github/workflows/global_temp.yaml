@@ -35,6 +35,13 @@ jobs:
           git pull --rebase origin main
           git push origin HEAD:main || echo "No changes to commit"
 
+      # Veröffentlichen allein holt die CSV nicht neu, die Grafik zeigt dann
+      # die Daten vom Vormonat
+      - name: Let Datawrapper fetch the new CSV
+        env:
+          DW_KEY: ${{ secrets.DW_KEY }}
+        run: scripts/dw_externe_daten.sh OAVPA output/merged_data/merged_models_data.csv
+
       # Anmerkung kommt aus different_models_global_temp.R. Ohne das
       # Veröffentlichen landet sie nur im Entwurf, nie in der Live-Grafik.
       - name: Update notes and republish Datawrapper chart

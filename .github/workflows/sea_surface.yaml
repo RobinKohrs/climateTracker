@@ -29,8 +29,7 @@ jobs:
       - name: Get and Write Data
         run: Rscript -e 'source("daily_sst.R")'
 
-      # Erst pushen: Die Grafik liest die CSV von GitHub (externe Daten).
-      # Wer vorher veröffentlicht, zeigt die Daten vom Vortag.
+      # Erst pushen: Die Grafik liest die CSV von GitHub (externe Daten)
       - name: Commit results
         run: |
           git config --local user.email "actions@github.com"
@@ -41,8 +40,12 @@ jobs:
           git pull --rebase origin main
           git push origin HEAD:main
 
-      - name: Wait until GitHub serves the new CSV
-        run: scripts/warte_auf_github.sh "$CSV"
+      # Veröffentlichen allein holt die CSV nicht neu, die Grafik zeigt dann
+      # die Daten vom Vortag
+      - name: Let Datawrapper fetch the new CSV
+        env:
+          DW_KEY: ${{ secrets.DW_KEY }}
+        run: scripts/dw_externe_daten.sh "$CHART_ID" "$CSV"
 
       # Die zweite Grafik (Us8SE, Abweichung) gibt es nicht mehr.
       # daily_sst_anomalies.csv wird weiter geschrieben, falls sie wiederkommt.
