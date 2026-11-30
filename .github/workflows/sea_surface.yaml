@@ -40,8 +40,8 @@ jobs:
           git pull --rebase origin main
           git push origin HEAD:main
 
-      # Veröffentlichen allein holt die CSV nicht neu, die Grafik zeigt dann
-      # die Daten vom Vortag
+      # Sonst holt Datawrapper die CSV erst nach dem Veröffentlichen selbst,
+      # und der veröffentlichte Stand hinkt einen Lauf hinterher
       - name: Let Datawrapper fetch the new CSV
         env:
           DW_KEY: ${{ secrets.DW_KEY }}

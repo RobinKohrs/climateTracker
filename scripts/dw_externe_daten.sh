@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Für Grafiken, die ihre CSV von GitHub lesen (externe Daten): lässt
-# Datawrapper die Datei neu holen und wartet, bis im Chart dieselben Daten
-# liegen wie im Repo. Veröffentlichen allein holt sie nicht neu.
+# Datawrapper die Datei sofort neu holen und wartet, bis im Chart dieselben
+# Daten liegen wie im Repo. Von sich aus holt Datawrapper sie erst nach dem
+# Veröffentlichen (am ersten Tag jede Minute, danach stündlich).
 #
 # Aufruf: scripts/dw_externe_daten.sh <chart_id> <daten.csv>
 # Braucht den API-Key in der Umgebungsvariable DW_KEY.

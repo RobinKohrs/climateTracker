@@ -28,7 +28,7 @@ Jede Grafik hat drei Teile:
 Die Daten kommen auf zwei Wegen in die Grafik:
 
 - **Über die API** (CO₂, El Niño, Meereis, Methan): `scripts/dw_aktualisieren.sh` vergleicht die CSV mit dem, was im Chart liegt. Nur bei einem Unterschied lädt es Daten und Anmerkung hoch und veröffentlicht neu. Die monatlichen Workflows laufen deshalb täglich und tun meist nichts.
-- **Als externe CSV** (Lufttemperatur, Meeresoberfläche, Jahresmittel): Die Grafik ist in Datawrapper mit der CSV auf GitHub verknüpft. Veröffentlichen allein holt die Datei nicht neu. Der Workflow pusht darum zuerst, lässt Datawrapper die Datei mit `scripts/dw_externe_daten.sh` neu holen, bis im Chart dieselben Daten liegen wie im Repo, und veröffentlicht erst dann. Ohne diesen Schritt zeigt die Grafik die Daten des vorigen Laufs.
+- **Als externe CSV** (Lufttemperatur, Meeresoberfläche, Jahresmittel): Die Grafik ist in Datawrapper mit der CSV auf GitHub verknüpft. Datawrapper holt die Datei [von sich aus](https://www.datawrapper.de/docs/live-updating-options): in den ersten 24 Stunden nach dem Veröffentlichen jede Minute, danach 29 Tage lang stündlich, dann nicht mehr. Leserinnen und Leser sehen neue Daten also auch ohne weiteres Zutun, solange regelmäßig veröffentlicht wird. Der Workflow pusht trotzdem zuerst, lässt Datawrapper die Datei mit `scripts/dw_externe_daten.sh` sofort holen und veröffentlicht erst dann. So stimmen auch der veröffentlichte Stand und das Vorschaubild, und ein Fehler fällt im Lauf auf statt erst in der Grafik.
 
 Was dabei gilt:
 
