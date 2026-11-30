@@ -7,15 +7,16 @@ Datawrapper-Grafiken zu den wichtigsten Kennzahlen des Weltklimas. GitHub Action
 | Grafik | Chart | Quelle | Daten | Stil | Workflow | Neue Daten |
 |---|---|---|---|---|---|---|
 | Lufttemperatur der Erde pro Tag | [yOtYK](https://app.datawrapper.de/chart/yOtYK/) | ERA5, Copernicus Climate Pulse | `daily_global_anomalies.R` | im Editor | `daily_global_anomalies.yaml` | täglich |
-| Meeresoberfläche pro Tag | [EsGwu](https://app.datawrapper.de/chart/EsGwu/) | ERA5, Copernicus Climate Pulse | `daily_sst.R` | im Editor | `sea_surface.yaml` | täglich |
+| Meeresoberfläche pro Tag | [EsGwu](https://app.datawrapper.de/chart/EsGwu/) | ERA5, Copernicus Climate Pulse | `daily_sst.R` | im Editor, Tooltip in `R/dw_meerestemperatur_tooltip.R` | `sea_surface.yaml` | täglich |
 | Jahresmittel in sechs Datensätzen | [OAVPA](https://app.datawrapper.de/chart/OAVPA/) | Met Office | `different_models_global_temp.R` | `R/dw_global_temp_modelle.R` | `global_temp.yaml` | monatlich |
 | CO₂ am Mauna Loa | [NG0V1](https://app.datawrapper.de/chart/NG0V1/) | NOAA | `co2_keeling.R` | `R/dw_co2_keeling_kurve.R` | `co2_keeling.yaml` | monatlich |
 | El Niño und La Niña | [Dk5pT](https://app.datawrapper.de/chart/Dk5pT/) | NOAA | `el_nino.R` | `R/dw_el_nino.R` | `el_nino.yaml` | monatlich |
 | Meereis Arktis | [ilzgs](https://app.datawrapper.de/chart/ilzgs/) | NSIDC | `meereis.R` | `R/dw_meereis.R` | `meereis.yaml` | täglich |
 | Meereis Antarktis | [JBqMd](https://app.datawrapper.de/chart/JBqMd/) | NSIDC | `meereis.R` | `R/dw_meereis.R` | `meereis.yaml` | täglich |
 | Methan | [wulBt](https://app.datawrapper.de/chart/wulBt/) | NOAA | `methan.R` | `R/dw_methan.R` | `methan.yaml` | monatlich |
+| Abstand zu 1,5 Grad | [jqudr](https://app.datawrapper.de/chart/jqudr/) | ERA5, Copernicus | `erwaermung_1_5_grad.R` | `R/dw_erwaermung_1_5_grad.R` | `erwaermung_1_5_grad.yaml` | monatlich |
 
-Alle Grafiken liegen in Datawrapper im Ordner 287864, nur OAVPA liegt außerhalb.
+Die Grafiken liegen in Datawrapper im Ordner „ClimateTracker“ (287864). Der Ordner liegt seit 30. November 2026 in Robins privatem Bereich, nicht mehr im Team „Der Standard“. Nur OAVPA liegt außerhalb davon, weiter im Team.
 
 ## Wie ein Update abläuft
 
@@ -27,7 +28,7 @@ Jede Grafik hat drei Teile:
 
 Die Daten kommen auf zwei Wegen in die Grafik:
 
-- **Über die API** (CO₂, El Niño, Meereis, Methan): `scripts/dw_aktualisieren.sh` vergleicht die CSV mit dem, was im Chart liegt. Nur bei einem Unterschied lädt es Daten und Anmerkung hoch und veröffentlicht neu. Die monatlichen Workflows laufen deshalb täglich und tun meist nichts.
+- **Über die API** (CO₂, El Niño, Meereis, Methan, 1,5 Grad): `scripts/dw_aktualisieren.sh` vergleicht die CSV mit dem, was im Chart liegt. Nur bei einem Unterschied lädt es Daten und Anmerkung hoch und veröffentlicht neu. Die monatlichen Workflows laufen deshalb täglich und tun meist nichts.
 - **Als externe CSV** (Lufttemperatur, Meeresoberfläche, Jahresmittel): Die Grafik ist in Datawrapper mit der CSV auf GitHub verknüpft. Datawrapper holt die Datei [von sich aus](https://www.datawrapper.de/docs/live-updating-options): in den ersten 24 Stunden nach dem Veröffentlichen jede Minute, danach 29 Tage lang stündlich, dann nicht mehr. Leserinnen und Leser sehen neue Daten also auch ohne weiteres Zutun, solange regelmäßig veröffentlicht wird. Der Workflow pusht trotzdem zuerst, lässt Datawrapper die Datei mit `scripts/dw_externe_daten.sh` sofort holen und veröffentlicht erst dann. So stimmen auch der veröffentlichte Stand und das Vorschaubild, und ein Fehler fällt im Lauf auf statt erst in der Grafik.
 
 Was dabei gilt:
@@ -44,6 +45,8 @@ Was dabei gilt:
 
 **Meereis.** Tageswerte der Ausdehnung aus dem Sea Ice Index, Version 4. Ausdehnung ist die Fläche aller Rasterzellen mit mindestens 15 Prozent Eis. Das Mittel und der „übliche Bereich“ (10. bis 90. Perzentil der Jahre 1981 bis 2010) stammen aus der Klimatologie des NSIDC und sind nicht selbst gerechnet. Tage, an denen dem Satellitenbild Daten fehlen, fallen weg, weil der Wert dann zu niedrig ist. Die Grafik zeigt das laufende Jahr und die zwei davor.
 
+**Abstand zu 1,5 Grad.** Die Monatswerte sind die Abweichung vom vorindustriellen Mittel, wie sie der Copernicus-Klimadienst (C3S) in seinen Monatsberichten nennt. Das Pariser Abkommen meint mit 1,5 Grad aber die Erwärmung über viele Jahre, und ein einheitliches Maß dafür gibt es nicht. Die Grafik folgt dem [Global Temperature Trend Monitor](https://apps.climate.copernicus.eu/global-temperature-trend-monitor/) des C3S: eine Gerade durch die letzten 30 Jahre, ihr Endpunkt gilt als aktuelle Erwärmung. Wie der Monitor rechnet der Trend mit der Abweichung von 1991–2020 plus 0,88 Grad. Geprüft am Stand August 2026: Monitor 1,44 Grad und 1,5 Grad im Jänner 2029, das Skript 1,435 Grad und Jänner 2029. Der Monitor selbst hinkt hinterher (Ende November 2026 stand er noch bei August), darum die eigene Rechnung. Wann 1,5 Grad erreicht wären, nennt die Anmerkung nur auf ein Jahresdrittel genau: Kleine Änderungen an den Daten verschieben den Schnittpunkt um ein, zwei Monate.
+
 **Methan.** Weltweites Monatsmittel aus dem Messnetz der NOAA, anders als die CO₂-Kurve, die eine einzelne Station zeigt. Die Werte erscheinen mit etwa drei Monaten Verzug, die jüngsten sind vorläufig.
 
 **CO₂.** Monatsmittel am Mauna Loa. Besonderheiten der Reihe stehen im Kopf von `co2_keeling.R`.
@@ -54,8 +57,9 @@ Was dabei gilt:
 
 1. Datenskript schreiben wie `el_nino.R`: Quelle im Kopf, Prüfungen mit `stopifnot()`, am Ende `datawrapper_data.csv` und `datawrapper_note.txt` in einem eigenen Ordner unter `output/`. Die Anmerkung darf nur von den Daten abhängen, nicht vom Tag des Laufs.
 2. Stilskript unter `R/` schreiben wie `R/dw_el_nino.R` und laufen lassen. Es legt die Grafik unveröffentlicht mit einem Platzhalter als Titel an.
-3. `el_nino.yaml` kopieren, Namen, Skript, Ordner und Chart-ID anpassen. Eine krumme Minute im Zeitplan wählen: Zur vollen Stunde stauen sich die Läufe bei GitHub.
-4. Titel im Editor tippen und veröffentlichen. Ab dann übernimmt der Workflow.
+3. Im Stilskript das Datum im Tooltip festlegen (`tooltip-x-format`). Ohne eigenes Format zeigt der Tooltip nur, was an der Achse steht, also oft bloß Monat oder Jahr. Tageswerte bekommen `"D. MMMM YYYY"`, Monatswerte `"MMMM YYYY"`. Bei Grafiken, die jedes Jahr als eigene Linie über ein Musterjahr legen, entfällt das Jahr: `"D. MMMM"`.
+4. `el_nino.yaml` kopieren, Namen, Skript, Ordner und Chart-ID anpassen. Eine krumme Minute im Zeitplan wählen: Zur vollen Stunde stauen sich die Läufe bei GitHub.
+5. Titel im Editor tippen und veröffentlichen. Ab dann übernimmt der Workflow.
 
 ## Einrichtung
 
