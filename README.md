@@ -1,0 +1,71 @@
+# Klimagrafiken, die sich selbst aktualisieren
+
+Datawrapper-Grafiken zu den wichtigsten Kennzahlen des Weltklimas. GitHub Actions holt die Daten, prüft sie und veröffentlicht die Grafiken neu. Einmal in einen Artikel eingebettet, bleiben sie aktuell.
+
+## Die Grafiken
+
+| Grafik | Chart | Quelle | Daten | Stil | Workflow | Neue Daten |
+|---|---|---|---|---|---|---|
+| Lufttemperatur der Erde pro Tag | [yOtYK](https://app.datawrapper.de/chart/yOtYK/) | ERA5, Copernicus Climate Pulse | `daily_global_anomalies.R` | im Editor | `daily_global_anomalies.yaml` | täglich |
+| Meeresoberfläche pro Tag | [EsGwu](https://app.datawrapper.de/chart/EsGwu/) | ERA5, Copernicus Climate Pulse | `daily_sst.R` | im Editor | `sea_surface.yaml` | täglich |
+| Jahresmittel in sechs Datensätzen | [OAVPA](https://app.datawrapper.de/chart/OAVPA/) | Met Office | `different_models_global_temp.R` | `R/dw_global_temp_modelle.R` | `global_temp.yaml` | monatlich |
+| CO₂ am Mauna Loa | [NG0V1](https://app.datawrapper.de/chart/NG0V1/) | NOAA | `co2_keeling.R` | `R/dw_co2_keeling_kurve.R` | `co2_keeling.yaml` | monatlich |
+| El Niño und La Niña | [Dk5pT](https://app.datawrapper.de/chart/Dk5pT/) | NOAA | `el_nino.R` | `R/dw_el_nino.R` | `el_nino.yaml` | monatlich |
+| Meereis Arktis | [ilzgs](https://app.datawrapper.de/chart/ilzgs/) | NSIDC | `meereis.R` | `R/dw_meereis.R` | `meereis.yaml` | täglich |
+| Meereis Antarktis | [JBqMd](https://app.datawrapper.de/chart/JBqMd/) | NSIDC | `meereis.R` | `R/dw_meereis.R` | `meereis.yaml` | täglich |
+| Methan | [wulBt](https://app.datawrapper.de/chart/wulBt/) | NOAA | `methan.R` | `R/dw_methan.R` | `methan.yaml` | monatlich |
+
+Alle Grafiken liegen in Datawrapper im Ordner 287864, nur OAVPA liegt außerhalb.
+
+## Wie ein Update abläuft
+
+Jede Grafik hat drei Teile:
+
+1. **Datenskript** im Hauptordner. Lädt die Quelle, prüft sie und schreibt die CSV nach `output/`. Nur Base R, damit der Workflow keine Pakete installieren muss.
+2. **Stilskript** unter `R/`. Legt die Grafik einmal an und hält Farben, Achsen und Texte fest. Läuft nur lokal und von Hand.
+3. **Workflow** unter `.github/workflows/`. Startet das Datenskript nach Zeitplan, committet die CSV und aktualisiert die Grafik.
+
+Die Daten kommen auf zwei Wegen in die Grafik:
+
+- **Über die API** (CO₂, El Niño, Meereis, Methan): `scripts/dw_aktualisieren.sh` vergleicht die CSV mit dem, was im Chart liegt. Nur bei einem Unterschied lädt es Daten und Anmerkung hoch und veröffentlicht neu. Die monatlichen Workflows laufen deshalb täglich und tun meist nichts.
+- **Als externe CSV** (Lufttemperatur, Meeresoberfläche, Jahresmittel): Datawrapper holt sich die Datei beim Veröffentlichen von GitHub. Der Workflow muss darum erst pushen, dann mit `scripts/warte_auf_github.sh` warten, bis GitHub die neue Fassung ausliefert, und erst dann veröffentlichen. Sonst zeigt die Grafik die Daten vom Vortag.
+
+Was dabei gilt:
+
+- **Eine neue Grafik veröffentlicht sich nicht von selbst.** Der Workflow hält den Entwurf aktuell. Erst wenn die Grafik einmal von Hand veröffentlicht wurde, veröffentlicht er sie bei neuen Daten wieder.
+- **Titel und Untertitel fasst kein Workflow an.** Sie werden im Datawrapper-Editor geschrieben.
+- **Die Anmerkung unter der Grafik gehört dem Workflow.** Sie nennt den letzten Messwert und wird bei jedem Update überschrieben. Dauerhafte Änderungen gehören ins Datenskript.
+- **Veröffentlicht wird immer der ganze Entwurf.** Halbfertige Änderungen im Editor gehen beim nächsten Lauf mit live.
+- **Bricht ein Datenskript ab,** weil die Quelle fehlt oder eine Prüfung anschlägt, ändert sich nichts. GitHub meldet den Fehler per Mail.
+
+## Methodik in Kürze
+
+**El Niño und La Niña.** Gezeigt wird der relative Niño-Index (RONI). Die NOAA bestimmt El Niño und La Niña seit 1. Februar 2026 offiziell damit ([Public Information Statement 26-05](https://www.weather.gov/media/notification/pdf_2026/pns26-05_Relative_ONI.pdf)). Der RONI zieht von der Temperaturabweichung im zentralen Pazifik die Abweichung aller Tropenmeere ab. Der ältere ONI tut das nicht und liegt wegen der Erwärmung der Meere höher: für August bis Oktober 2026 bei 2,46 statt 1,97 Grad. Wer Werte mit älteren Berichten vergleicht, muss wissen, welcher Index gemeint ist.
+
+**Meereis.** Tageswerte der Ausdehnung aus dem Sea Ice Index, Version 4. Ausdehnung ist die Fläche aller Rasterzellen mit mindestens 15 Prozent Eis. Das Mittel und der „übliche Bereich“ (10. bis 90. Perzentil der Jahre 1981 bis 2010) stammen aus der Klimatologie des NSIDC und sind nicht selbst gerechnet. Tage, an denen dem Satellitenbild Daten fehlen, fallen weg, weil der Wert dann zu niedrig ist. Die Grafik zeigt das laufende Jahr und die zwei davor.
+
+**Methan.** Weltweites Monatsmittel aus dem Messnetz der NOAA, anders als die CO₂-Kurve, die eine einzelne Station zeigt. Die Werte erscheinen mit etwa drei Monaten Verzug, die jüngsten sind vorläufig.
+
+**CO₂.** Monatsmittel am Mauna Loa. Besonderheiten der Reihe stehen im Kopf von `co2_keeling.R`.
+
+**Tagesgrafiken.** Die jüngsten ERA5-Werte sind vorläufig. Die Anmerkung nennt den Tag des Laufs, die Daten selbst enden zwei bis drei Tage früher.
+
+## Eine neue Grafik bauen
+
+1. Datenskript schreiben wie `el_nino.R`: Quelle im Kopf, Prüfungen mit `stopifnot()`, am Ende `datawrapper_data.csv` und `datawrapper_note.txt` in einem eigenen Ordner unter `output/`. Die Anmerkung darf nur von den Daten abhängen, nicht vom Tag des Laufs.
+2. Stilskript unter `R/` schreiben wie `R/dw_el_nino.R` und laufen lassen. Es legt die Grafik unveröffentlicht mit einem Platzhalter als Titel an.
+3. `el_nino.yaml` kopieren, Namen, Skript, Ordner und Chart-ID anpassen. Eine krumme Minute im Zeitplan wählen: Zur vollen Stunde stauen sich die Läufe bei GitHub.
+4. Titel im Editor tippen und veröffentlichen. Ab dann übernimmt der Workflow.
+
+## Einrichtung
+
+- GitHub, Secret `DW_KEY`: API-Key für Datawrapper.
+- GitHub, Variable `DW_CHART_ID_CO2`: Chart-ID der CO₂-Grafik. Die übrigen IDs stehen in den Workflows.
+- Lokal für die Stilskripte: das R-Paket `dw` und die Farbpalette, Pfade stehen in den Skripten.
+- `R/dw_status.R` listet, was im Ordner offen ist: Titel fehlt, nicht veröffentlicht, kein Skript.
+
+## Bekannte Lücken
+
+- Die Grafik zur Abweichung der Meerestemperatur (früher Us8SE) gibt es nicht mehr. `daily_sst.R` schreibt `daily_sst_anomalies.csv` weiter, falls sie wiederkommt.
+- GitHub startet geplante Läufe oft Stunden nach der eingestellten Zeit.
+- Die Weltkarte der Meerestemperatur ([koKmH](https://app.datawrapper.de/chart/koKmH/)) entsteht nur lokal und ist nicht automatisiert.
