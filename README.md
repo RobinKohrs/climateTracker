@@ -15,6 +15,7 @@ Datawrapper-Grafiken zu den wichtigsten Kennzahlen des Weltklimas. GitHub Action
 | Meereis Antarktis | [JBqMd](https://app.datawrapper.de/chart/JBqMd/) | NSIDC | `meereis.R` | `R/dw_meereis.R` | `meereis.yaml` | täglich |
 | Methan | [wulBt](https://app.datawrapper.de/chart/wulBt/) | NOAA | `methan.R` | `R/dw_methan.R` | `methan.yaml` | monatlich |
 | Abstand zu 1,5 Grad | [jqudr](https://app.datawrapper.de/chart/jqudr/) | ERA5, Copernicus | `erwaermung_1_5_grad.R` | `R/dw_erwaermung_1_5_grad.R` | `erwaermung_1_5_grad.yaml` | monatlich |
+| Luft und Meer im Vergleich | [V7D7z](https://app.datawrapper.de/chart/V7D7z/) | ERA5, Copernicus | `luft_und_meer.R` | `R/dw_luft_und_meer.R` | `luft_und_meer.yaml` | monatlich |
 
 Die Grafiken liegen in Datawrapper im Ordner „ClimateTracker“ (287864). Der Ordner liegt seit 30. November 2026 in Robins privatem Bereich, nicht mehr im Team „Der Standard“. Nur OAVPA liegt außerhalb davon, weiter im Team.
 
@@ -28,7 +29,7 @@ Jede Grafik hat drei Teile:
 
 Die Daten kommen auf zwei Wegen in die Grafik:
 
-- **Über die API** (CO₂, El Niño, Meereis, Methan, 1,5 Grad): `scripts/dw_aktualisieren.sh` vergleicht die CSV mit dem, was im Chart liegt. Nur bei einem Unterschied lädt es Daten und Anmerkung hoch und veröffentlicht neu. Die monatlichen Workflows laufen deshalb täglich und tun meist nichts.
+- **Über die API** (CO₂, El Niño, Meereis, Methan, 1,5 Grad, Luft und Meer): `scripts/dw_aktualisieren.sh` vergleicht die CSV mit dem, was im Chart liegt. Nur bei einem Unterschied lädt es Daten und Anmerkung hoch und veröffentlicht neu. Die monatlichen Workflows laufen deshalb täglich und tun meist nichts.
 - **Als externe CSV** (Lufttemperatur, Meeresoberfläche, Jahresmittel): Die Grafik ist in Datawrapper mit der CSV auf GitHub verknüpft. Datawrapper holt die Datei [von sich aus](https://www.datawrapper.de/docs/live-updating-options): in den ersten 24 Stunden nach dem Veröffentlichen jede Minute, danach 29 Tage lang stündlich, dann nicht mehr. Leserinnen und Leser sehen neue Daten also auch ohne weiteres Zutun, solange regelmäßig veröffentlicht wird. Der Workflow pusht trotzdem zuerst, lässt Datawrapper die Datei mit `scripts/dw_externe_daten.sh` sofort holen und veröffentlicht erst dann. So stimmen auch der veröffentlichte Stand und das Vorschaubild, und ein Fehler fällt im Lauf auf statt erst in der Grafik.
 
 Was dabei gilt:
@@ -46,6 +47,8 @@ Was dabei gilt:
 **Meereis.** Tageswerte der Ausdehnung aus dem Sea Ice Index, Version 4. Ausdehnung ist die Fläche aller Rasterzellen mit mindestens 15 Prozent Eis. Das Mittel und der „übliche Bereich“ (10. bis 90. Perzentil der Jahre 1981 bis 2010) stammen aus der Klimatologie des NSIDC und sind nicht selbst gerechnet. Tage, an denen dem Satellitenbild Daten fehlen, fallen weg, weil der Wert dann zu niedrig ist. Die Grafik zeigt das laufende Jahr und die zwei davor.
 
 **Abstand zu 1,5 Grad.** Die Monatswerte sind die Abweichung vom vorindustriellen Mittel, wie sie der Copernicus-Klimadienst (C3S) in seinen Monatsberichten nennt. Das Pariser Abkommen meint mit 1,5 Grad aber die Erwärmung über viele Jahre, und ein einheitliches Maß dafür gibt es nicht. Die Grafik folgt dem [Global Temperature Trend Monitor](https://apps.climate.copernicus.eu/global-temperature-trend-monitor/) des C3S: eine Gerade durch die letzten 30 Jahre, ihr Endpunkt gilt als aktuelle Erwärmung. Wie der Monitor rechnet der Trend mit der Abweichung von 1991–2020 plus 0,88 Grad. Geprüft am Stand August 2026: Monitor 1,44 Grad und 1,5 Grad im Jänner 2029, das Skript 1,435 Grad und Jänner 2029. Der Monitor selbst hinkt hinterher (Ende November 2026 stand er noch bei August), darum die eigene Rechnung. Wann 1,5 Grad erreicht wären, nennt die Anmerkung nur auf ein Jahresdrittel genau: Kleine Änderungen an den Daten verschieben den Schnittpunkt um ein, zwei Monate.
+
+**Luft und Meer im Vergleich.** Absolut liegen die beiden Reihen sechs Grad auseinander (rund 15 und 21 Grad), auf eine Achse passen nur die Abweichungen vom Mittel 1991–2020. Jeder Punkt ist das Mittel der zwölf Monate bis zum genannten Monat, gewichtet nach Tagen je Monat. So bewegt sich die Grafik jeden Monat, und der Dezemberwert ist das Kalenderjahr: Er trifft die Jahreswerte des C3S auf 0,0001 Grad (geprüft am 30. November 2026 für alle Jahre). Die Luftreihe gilt für die ganze Erde samt Land, die Meeresreihe für die Ozeane zwischen 60° Süd und 60° Nord und beginnt erst 1979.
 
 **Methan.** Weltweites Monatsmittel aus dem Messnetz der NOAA, anders als die CO₂-Kurve, die eine einzelne Station zeigt. Die Werte erscheinen mit etwa drei Monaten Verzug, die jüngsten sind vorläufig.
 
