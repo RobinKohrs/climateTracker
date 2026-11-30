@@ -1,0 +1,49 @@
+name: Meereis Arktis und Antarktis
+on:
+  workflow_dispatch:
+  schedule:
+    # NSIDC liefert täglich einen neuen Tag
+    - cron: '23 8 * * *'
+
+permissions:
+  contents: write
+
+env:
+  # https://app.datawrapper.de/chart/ilzgs/
+  CHART_ID_ARKTIS: ilzgs
+  # https://app.datawrapper.de/chart/JBqMd/
+  CHART_ID_ANTARKTIS: JBqMd
+
+jobs:
+  update-meereis:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up R
+        uses: r-lib/actions/setup-r@v2
+
+      - name: Get and write data
+        run: Rscript meereis.R
+
+      - name: Commit results
+        run: |
+          git config --local user.email "actions@github.com"
+          git config --local user.name "GitHub Actions"
+          git add output/meereis
+          if git diff --staged --quiet; then
+            echo "Keine neuen Daten"
+          else
+            git commit -m "Sea ice data updated"
+            # Andere Workflows pushen ins selbe Repo
+            git pull --rebase origin main
+            git push origin HEAD:main
+          fi
+
+      - name: Update Datawrapper charts
+        env:
+          DW_KEY: ${{ secrets.DW_KEY }}
+        run: |
+          scripts/dw_aktualisieren.sh "$CHART_ID_ARKTIS" output/meereis/arktis_datawrapper.csv output/meereis/arktis_note.txt
+          scripts/dw_aktualisieren.sh "$CHART_ID_ANTARKTIS" output/meereis/antarktis_datawrapper.csv output/meereis/antarktis_note.txt
