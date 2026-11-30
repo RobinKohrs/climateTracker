@@ -6,60 +6,56 @@ on:
       - main
   workflow_dispatch:
   schedule:
-    - cron: "0 9 * * *"
+    # 20 Minuten nach der Lufttemperatur, damit sich die Pushes nicht treffen
+    - cron: "37 9 * * *"
+
+permissions:
+  contents: write
+
+env:
+  CHART_ID: EsGwu
+  CSV: output/daily_sst/daily_sst.csv
 
 jobs:
   import-data:
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
-        uses: actions/checkout@v3
+        uses: actions/checkout@v4
 
       - name: Set up R
         uses: r-lib/actions/setup-r@v2
 
-      # Optional: Uncomment if your R script needs specific libraries
-      # - name: Install dependencies
-      #   run: |
-      #     Rscript -e 'install.packages(c("httr", "readr"))'
-
       - name: Get and Write Data
         run: Rscript -e 'source("daily_sst.R")'
 
-      - name: Update Datawrapper Chart Notes (SST absolute)
-        run: |
-          curl --request PATCH \
-            --url https://api.datawrapper.de/v3/charts/Us8SE \
-            --header "Authorization: Bearer ${{ secrets.DW_KEY }}" \
-            --header 'content-type: application/json' \
-            --data "{ \"metadata\": {\"annotate\": {\"notes\": \"Letzte Datenaktualisierung: $(date +'%d.%m.%Y')\"}}}"
-
-      - name: Publish Datawrapper Chart (SST absolute)
-        run: |
-          curl --request POST \
-            --url https://api.datawrapper.de/v3/charts/Us8SE/publish \
-            --header "Authorization: Bearer ${{ secrets.DW_KEY }}" \
-            --header 'accept: application/json'
-
-      - name: Update Datawrapper Chart Notes (SST anomaly)
-        run: |
-          curl --request PATCH \
-            --url https://api.datawrapper.de/v3/charts/EsGwu \
-            --header "Authorization: Bearer ${{ secrets.DW_KEY }}" \
-            --header 'content-type: application/json' \
-            --data "{ \"metadata\": {\"annotate\": {\"notes\": \"Letzte Datenaktualisierung: $(date +'%d.%m.%Y')\"}}}"
-
-      - name: Publish Datawrapper Chart (SST anomaly)
-        run: |
-          curl --request POST \
-            --url https://api.datawrapper.de/v3/charts/EsGwu/publish \
-            --header "Authorization: Bearer ${{ secrets.DW_KEY }}" \
-            --header 'accept: application/json'
-
+      # Erst pushen: Die Grafik liest die CSV von GitHub (externe Daten).
+      # Wer vorher veröffentlicht, zeigt die Daten vom Vortag.
       - name: Commit results
         run: |
           git config --local user.email "actions@github.com"
           git config --local user.name "GitHub Actions"
-          git add -A
+          git add output/daily_sst
           git commit -m 'SST data updated' || echo "No changes to commit"
-          git push origin || echo "No changes to commit"
+          # Andere Workflows pushen ins selbe Repo
+          git pull --rebase origin main
+          git push origin HEAD:main
+
+      - name: Wait until GitHub serves the new CSV
+        run: scripts/warte_auf_github.sh "$CSV"
+
+      # Die zweite Grafik (Us8SE, Abweichung) gibt es nicht mehr.
+      # daily_sst_anomalies.csv wird weiter geschrieben, falls sie wiederkommt.
+      - name: Update notes and republish Datawrapper chart
+        env:
+          DW_KEY: ${{ secrets.DW_KEY }}
+        run: |
+          curl --fail --silent --show-error --output /dev/null --request PATCH \
+            --url "https://api.datawrapper.de/v3/charts/$CHART_ID" \
+            --header "Authorization: Bearer $DW_KEY" \
+            --header 'content-type: application/json' \
+            --data "{ \"metadata\": {\"annotate\": {\"notes\": \"Letzte Datenaktualisierung: $(date +'%d.%m.%Y')\"}}}"
+
+          curl --fail --silent --show-error --output /dev/null --request POST \
+            --url "https://api.datawrapper.de/v3/charts/$CHART_ID/publish" \
+            --header "Authorization: Bearer $DW_KEY"
