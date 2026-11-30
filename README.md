@@ -6,10 +6,10 @@ Datawrapper-Grafiken zu den wichtigsten Kennzahlen des Weltklimas. GitHub Action
 
 | Grafik | Chart | Quelle | Daten | Stil | Workflow | Neue Daten |
 |---|---|---|---|---|---|---|
-| Lufttemperatur der Erde pro Tag | [yOtYK](https://app.datawrapper.de/chart/yOtYK/) | ERA5, Copernicus Climate Pulse | `daily_global_anomalies.R` | im Editor | `daily_global_anomalies.yaml` | täglich |
-| Meeresoberfläche pro Tag | [EsGwu](https://app.datawrapper.de/chart/EsGwu/) | ERA5, Copernicus Climate Pulse | `daily_sst.R` | im Editor, Tooltip in `R/dw_meerestemperatur_tooltip.R` | `sea_surface.yaml` | täglich |
+| Lufttemperatur der Erde pro Tag | [yOtYK](https://app.datawrapper.de/chart/yOtYK/) | ERA5, Copernicus Climate Pulse | `daily_global_anomalies.R` | im Editor, Tooltip in `R/dw_tooltip_datum.R` | `daily_global_anomalies.yaml` | täglich |
+| Meeresoberfläche pro Tag | [EsGwu](https://app.datawrapper.de/chart/EsGwu/) | ERA5, Copernicus Climate Pulse | `daily_sst.R` | im Editor, Tooltip in `R/dw_tooltip_datum.R` | `sea_surface.yaml` | täglich |
 | Jahresmittel in sechs Datensätzen | [OAVPA](https://app.datawrapper.de/chart/OAVPA/) | Met Office | `different_models_global_temp.R` | `R/dw_global_temp_modelle.R` | `global_temp.yaml` | monatlich |
-| CO₂ am Mauna Loa | [NG0V1](https://app.datawrapper.de/chart/NG0V1/) | NOAA | `co2_keeling.R` | `R/dw_co2_keeling_kurve.R` | `co2_keeling.yaml` | monatlich |
+| CO₂ am Mauna Loa | [NG0V1](https://app.datawrapper.de/chart/NG0V1/) | NOAA | `co2_keeling.R` | `R/dw_co2_keeling_kurve.R`, Tooltip in `R/dw_tooltip_datum.R` | `co2_keeling.yaml` | monatlich |
 | El Niño und La Niña | [Dk5pT](https://app.datawrapper.de/chart/Dk5pT/) | NOAA | `el_nino.R` | `R/dw_el_nino.R` | `el_nino.yaml` | monatlich |
 | Meereis Arktis | [ilzgs](https://app.datawrapper.de/chart/ilzgs/) | NSIDC | `meereis.R` | `R/dw_meereis.R` | `meereis.yaml` | täglich |
 | Meereis Antarktis | [JBqMd](https://app.datawrapper.de/chart/JBqMd/) | NSIDC | `meereis.R` | `R/dw_meereis.R` | `meereis.yaml` | täglich |

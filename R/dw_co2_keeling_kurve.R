@@ -95,6 +95,8 @@ metadata <- list(
     `y-grid` = "on",
     `y-grid-format` = "0",
     `tooltip-number-format` = "0.0",
+    # Monatswerte: Ohne eigenes Format zeigt der Tooltip nur das Jahr
+    `tooltip-x-format` = "MMMM YYYY",
     `range-annotations` = list(
       list(
         type = "y",
