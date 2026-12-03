@@ -6,8 +6,9 @@ on:
       - main
   workflow_dispatch:
   schedule:
-    # Nicht zur vollen Stunde: Da stauen sich die Läufe bei GitHub am längsten
-    - cron: '17 9 * * *'
+    # Alle vier Stunden: GitHub startet geplante Läufe oft viele Stunden zu spät.
+    # Nicht zur vollen Stunde, da stauen sie sich am längsten
+    - cron: '17 1,5,9,13,17,21 * * *'
 
 permissions:
   contents: write
@@ -29,6 +30,20 @@ jobs:
       - name: Get and Write Data
         run: Rscript -e 'source("daily_global_anomalies.R")'
 
+      # Mehrere Läufe am Tag: nur veröffentlichen, wenn Datawrapper die Daten noch nicht hat
+      - name: Check for new data
+        id: daten
+        env:
+          DW_KEY: ${{ secrets.DW_KEY }}
+        run: |
+          if curl --fail --silent --show-error "https://api.datawrapper.de/v3/charts/$CHART_ID/data" \
+              --header "Authorization: Bearer $DW_KEY" | cmp --silent - "$CSV"; then
+            echo "Keine neuen Daten"
+            echo "neu=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "neu=true" >> "$GITHUB_OUTPUT"
+          fi
+
       # Erst pushen: Die Grafik liest die CSV von GitHub (externe Daten)
       - name: Commit results
         run: |
@@ -43,11 +58,13 @@ jobs:
       # Sonst holt Datawrapper die CSV erst nach dem Veröffentlichen selbst,
       # und der veröffentlichte Stand hinkt einen Lauf hinterher
       - name: Let Datawrapper fetch the new CSV
+        if: steps.daten.outputs.neu == 'true'
         env:
           DW_KEY: ${{ secrets.DW_KEY }}
         run: scripts/dw_externe_daten.sh "$CHART_ID" "$CSV"
 
       - name: Update notes and republish Datawrapper chart
+        if: steps.daten.outputs.neu == 'true'
         env:
           DW_KEY: ${{ secrets.DW_KEY }}
         run: |

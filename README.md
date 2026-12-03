@@ -30,7 +30,7 @@ Jede Grafik hat drei Teile:
 Die Daten kommen auf zwei Wegen in die Grafik:
 
 - **Über die API** (CO₂, El Niño, Meereis, Methan, 1,5 Grad, Luft und Meer): `scripts/dw_aktualisieren.sh` vergleicht die CSV mit dem, was im Chart liegt. Nur bei einem Unterschied lädt es Daten und Anmerkung hoch und veröffentlicht neu. Die monatlichen Workflows laufen deshalb täglich und tun meist nichts.
-- **Als externe CSV** (Lufttemperatur, Meeresoberfläche, Jahresmittel): Die Grafik ist in Datawrapper mit der CSV auf GitHub verknüpft. Datawrapper holt die Datei [von sich aus](https://www.datawrapper.de/docs/live-updating-options): in den ersten 24 Stunden nach dem Veröffentlichen jede Minute, danach 29 Tage lang stündlich, dann nicht mehr. Leserinnen und Leser sehen neue Daten also auch ohne weiteres Zutun, solange regelmäßig veröffentlicht wird. Der Workflow pusht trotzdem zuerst, lässt Datawrapper die Datei mit `scripts/dw_externe_daten.sh` sofort holen und veröffentlicht erst dann. So stimmen auch der veröffentlichte Stand und das Vorschaubild, und ein Fehler fällt im Lauf auf statt erst in der Grafik.
+- **Als externe CSV** (Lufttemperatur, Meeresoberfläche, Jahresmittel): Die Grafik ist in Datawrapper mit der CSV auf GitHub verknüpft. Datawrapper holt die Datei [von sich aus](https://www.datawrapper.de/docs/live-updating-options): in den ersten 24 Stunden nach dem Veröffentlichen jede Minute, danach 29 Tage lang stündlich, dann nicht mehr. Leserinnen und Leser sehen neue Daten also auch ohne weiteres Zutun, solange regelmäßig veröffentlicht wird. Der Workflow pusht trotzdem zuerst, lässt Datawrapper die Datei mit `scripts/dw_externe_daten.sh` sofort holen und veröffentlicht erst dann. So stimmen auch der veröffentlichte Stand und das Vorschaubild, und ein Fehler fällt im Lauf auf statt erst in der Grafik. Die beiden Tagesgrafiken laufen alle vier Stunden und veröffentlichen nur, wenn Datawrapper die neue CSV noch nicht hat.
 
 Was dabei gilt:
 
@@ -54,7 +54,7 @@ Was dabei gilt:
 
 **CO₂.** Monatsmittel am Mauna Loa. Besonderheiten der Reihe stehen im Kopf von `co2_keeling.R`.
 
-**Tagesgrafiken.** Die jüngsten ERA5-Werte sind vorläufig. Die Anmerkung nennt den Tag des Laufs, die Daten selbst enden zwei bis drei Tage früher.
+**Tagesgrafiken.** Die jüngsten ERA5-Werte sind vorläufig. Die Anmerkung nennt den Tag, an dem zuletzt neue Daten kamen, die Daten selbst enden zwei bis drei Tage früher.
 
 ## Eine neue Grafik bauen
 
@@ -74,5 +74,5 @@ Was dabei gilt:
 ## Bekannte Lücken
 
 - Die Grafik zur Abweichung der Meerestemperatur (früher Us8SE) gibt es nicht mehr. `daily_sst.R` schreibt `daily_sst_anomalies.csv` weiter, falls sie wiederkommt.
-- GitHub startet geplante Läufe oft Stunden nach der eingestellten Zeit.
+- GitHub startet geplante Läufe oft Stunden nach der eingestellten Zeit, Anfang Dezember 2026 bis zu 22 Stunden. Lufttemperatur und Meeresoberfläche laufen deshalb alle vier Stunden: Solange GitHub jeden Lauf nachholt, liegt die Grafik so höchstens gut vier Stunden hinter der Quelle, egal wie spät die Läufe starten. Die übrigen Workflows laufen einmal täglich. Von Hand geht es sofort: `gh workflow run daily_global_anomalies.yaml`.
 - Die Weltkarte der Meerestemperatur ([koKmH](https://app.datawrapper.de/chart/koKmH/)) entsteht nur lokal und ist nicht automatisiert.
