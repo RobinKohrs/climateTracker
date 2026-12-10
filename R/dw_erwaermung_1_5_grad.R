@@ -1,4 +1,4 @@
-# Grafik: Wie nah die Welt an 1,5 Grad ist (Monatswerte und 30-Jahres-Trend)
+# Grafik: Wie nah die Welt an 1,5 Grad ist (Monatswerte, November 2026 markiert)
 # Chart:  https://app.datawrapper.de/chart/jqudr/
 # Ordner: 287864
 #
@@ -28,15 +28,18 @@ note <- paste(readLines("output/erwaermung/datawrapper_note.txt", encoding = "UT
 # Farben ---------------------------------------------------------------------
 
 ressort <- ressorts$wissenschaft
-farbe_trend <- ressort$highlight
-farbe_monate <- ressort$kontext_linie
+farbe_monate <- ressort$highlight
 farbe_grenze <- ressort$schrift
 
 
 # Texte ----------------------------------------------------------------------
 
-# Platzhalter, den Titel tippt Robin im Editor
-titel <- "wie nah an 1,5 grad"
+# Das Theme setzt den Titel in 700. Satz in 500, Kernaussage in 700.
+titel <- paste0(
+  '<span style="font-weight:500">Der November 2026 war erstmals ',
+  '<span style="font-weight:700;color:', ressort$highlight_schrift, '">mehr als zwei Grad wärmer</span>',
+  " als vor der Industrialisierung</span>"
+)
 
 intro <- paste0(
   "Abweichung der globalen Lufttemperatur vom vorindustriellen Mittel ",
@@ -58,8 +61,7 @@ metadata <- list(
   annotate = list(notes = note),
   data = list(
     `column-format` = list(
-      Monatswert = spalte_mit_einheit,
-      Trend = spalte_mit_einheit
+      Monatswert = spalte_mit_einheit
     )
   ),
   publish = list(blocks = list(`get-the-data` = FALSE)),
@@ -69,26 +71,19 @@ metadata <- list(
       Monatswert = list(
         title = "einzelne Monate",
         width = "style3",
-        colorKey = TRUE,
+        colorKey = FALSE,
         directLabel = FALSE
-      ),
-      Trend = list(
-        title = "Trend der vergangenen 30 Jahre",
-        width = "style1",
-        colorKey = TRUE,
-        directLabel = FALSE,
-        symbols = list(enabled = TRUE, on = "last", size = 4),
-        valueLabels = list(first = FALSE, enabled = TRUE)
       )
     ),
     `color-category` = list(map = list(
-      Monatswert = farbe_monate,
-      Trend = farbe_trend
+      Monatswert = farbe_monate
     )),
     `y-grid` = "on",
     `y-grid-format` = "0.0",
     `y-grid-subdivide` = FALSE,
-    `custom-ticks-y` = "0,0.5,1,1.5",
+    `custom-ticks-y` = "0,0.5,1,1.5,2",
+    # Luft nach oben für die Beschriftung des Novembers
+    `custom-range-y` = list("", "2.2"),
     `y-grid-labels` = "inside",
     `y-grid-label-align` = "left",
     `tooltip-number-format` = "0.00",
@@ -116,6 +111,21 @@ metadata <- list(
         size = 15,
         bg = FALSE, bold = FALSE, italic = FALSE, underline = FALSE,
         showMobile = TRUE, showDesktop = TRUE, mobileFallback = FALSE
+      ),
+      # Kreis um den Novemberwert, Text links davon
+      list(
+        x = "2026-11-01", y = 2.05, dx = -40, dy = 0,
+        text = "<b>November 2026:</b> 2,05 °C",
+        align = "mr",
+        size = 15,
+        color = ressort$highlight_schrift,
+        bg = TRUE, bold = FALSE, italic = FALSE, underline = FALSE,
+        showMobile = TRUE, showDesktop = TRUE, mobileFallback = FALSE,
+        connectorLine = list(
+          enabled = TRUE, type = "straight", stroke = 1, arrowHead = FALSE,
+          circle = TRUE, circleStyle = "solid", circleRadius = 6,
+          inheritColor = TRUE, targetPadding = 3
+        )
       )
     )
   )
@@ -124,7 +134,7 @@ metadata <- list(
 
 # Anlegen oder aktualisieren -------------------------------------------------
 
-# Nach dem ersten Lauf gehören Titel und Untertitel Robin
+# Gibt es das Chart schon, bleiben Titel und Untertitel, wie sie im Editor stehen
 gibt_es_schon <- !is.null(dw_folder_key_index(dw_dir, api_key)[[key]])
 if (gibt_es_schon) {
   titel <- NULL
@@ -142,7 +152,7 @@ chart_id <- dw_create_or_update(
   data = erwaermung_dw,
   metadata = metadata,
   theme = vorlage$theme,
-  # Robin veröffentlicht selbst, sobald der Titel steht
+  # veröffentlicht wird im Editor, sobald der Titel steht
   publish = FALSE,
   api_key = api_key,
   script = "R/dw_erwaermung_1_5_grad.R"

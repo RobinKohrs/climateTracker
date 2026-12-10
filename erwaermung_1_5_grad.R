@@ -1,4 +1,4 @@
-# Wie nah die Welt an 1,5 Grad ist: Monatswerte und 30-Jahres-Trend
+# Wie nah die Welt an 1,5 Grad ist: Monatswerte, 30-Jahres-Trend in der Anmerkung
 #
 # Quelle: Copernicus Climate Change Service (C3S), Reanalyse ERA5,
 #   globale Monatsmittel der Lufttemperatur in zwei Metern Höhe
@@ -90,12 +90,11 @@ monat_spaeter = function(start, k) {
 }
 
 # Spaltennamen sind die Schlüssel der Linien im Chart, nicht umbenennen
+# Der Trend steht nur in der Anmerkung, nicht im Bild
 erwaermung_datawrapper = data.frame(
   Monat = datum,
-  Monatswert = round(era5_raw$anom_1850_1900, 2),
-  Trend = NA_real_
+  Monatswert = round(era5_raw$anom_1850_1900, 2)
 )
-erwaermung_datawrapper$Trend[im_fenster] = round(trendlinie, 3)
 erwaermung_datawrapper = erwaermung_datawrapper[jahr >= erstes_jahr_im_bild, ]
 
 dir.create(output_dir, recursive = TRUE, showWarnings = FALSE)
