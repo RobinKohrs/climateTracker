@@ -45,5 +45,5 @@ jobs:
         env:
           DW_KEY: ${{ secrets.DW_KEY }}
         run: |
-          scripts/dw_aktualisieren.sh "$CHART_ID_ARKTIS" output/meereis/arktis_datawrapper.csv output/meereis/arktis_note.txt
-          scripts/dw_aktualisieren.sh "$CHART_ID_ANTARKTIS" output/meereis/antarktis_datawrapper.csv output/meereis/antarktis_note.txt
+          scripts/dw_aktualisieren.sh "$CHART_ID_ARKTIS" output/meereis/arktis_datawrapper.csv output/meereis/arktis_note.txt output/meereis/arktis_x_bereich.json
+          scripts/dw_aktualisieren.sh "$CHART_ID_ANTARKTIS" output/meereis/antarktis_datawrapper.csv output/meereis/antarktis_note.txt output/meereis/antarktis_x_bereich.json

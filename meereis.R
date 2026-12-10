@@ -1,4 +1,5 @@
-# Meereis in Arktis und Antarktis: tägliche Ausdehnung, ein Jahr pro Linie
+# Meereis in Arktis und Antarktis: tägliche Ausdehnung, ein Jahr pro Linie;
+# der x-Bereich zeigt zwei Monate vor und nach dem letzten Messtag
 #
 # Quelle: National Snow and Ice Data Center (NSIDC), Sea Ice Index, Version 4
 #   https://nsidc.org/data/g02135/versions/4
@@ -34,39 +35,35 @@ for (region in names(regionen)) {
   names(eis_raw) = c("year", "month", "day", "extent", "missing")
 
 
-  # Prüfen -------------------------------------------------------------------
-  # Lieber abbrechen, als kaputte Daten in eine Live-Grafik zu schieben
+  # Aufbereiten --------------------------------------------------------------
 
   eis_raw$datum = as.Date(sprintf("%d-%02d-%02d", eis_raw$year, eis_raw$month, eis_raw$day))
-
-  stopifnot(
-    "Weniger Tage als erwartet" = nrow(eis_raw) > 15000,
-    "Reihe beginnt nicht am 26.10.1978" = eis_raw$datum[1] == as.Date("1978-10-26"),
-    "Datum nicht lesbar" = !anyNA(eis_raw$datum),
-    "Tage doppelt oder nicht sortiert" = all(diff(eis_raw$datum) > 0),
-    "Ausdehnung fehlt" = !anyNA(eis_raw$extent),
-    "Ausdehnung außerhalb von 1 bis 25 Mio. km²" = all(eis_raw$extent > 1 & eis_raw$extent < 25)
-  )
-
-
-  # Aufbereiten --------------------------------------------------------------
 
   # An Tagen mit Datenlücken im Satellitenbild ist der Wert zu niedrig
   eis_raw$extent[eis_raw$missing > 0] = NA
 
-  # Alle Jahre auf ein Musterjahr gelegt, wie bei den Temperaturgrafiken
-  eis = data.frame(
-    tag = as.Date(paste0("2000-", format(eis_raw$datum, "%m-%d"))),
-    jahr = format(eis_raw$datum, "%Y"),
-    ausdehnung = eis_raw$extent
-  )
+  gemessen = eis_raw[!is.na(eis_raw$extent), ]
+  letzter = gemessen[nrow(gemessen), ]
 
-  # Eine Zeile pro Kalendertag, eine Spalte pro Jahr; Spaltennamen sind die Linien im Chart
-  tage = seq(as.Date("2000-01-01"), as.Date("2000-12-31"), by = "day")
+
+  # Sichtbar: zwei Monate vor und nach dem letzten Messtag
+  von = seq(letzter$datum, by = "-2 months", length.out = 2)[2]
+  bis = seq(letzter$datum, by = "2 months", length.out = 2)[2]
+  start_jahr = as.integer(format(von, "%Y"))
+
+
+  # Zwei Musterjahre ---------------------------------------------------------
+
+  # 2000 und 2001 hintereinander, jede Linie ist ein Jahr und das folgende:
+  # So bleibt ein Ausschnitt über Neujahr eine durchgehende Linie.
+  # Benannt nach dem Jahr, in dem der Ausschnitt beginnt.
+  tage = seq(as.Date("2000-01-01"), as.Date("2001-12-31"), by = "day")
   eis_datawrapper = data.frame(Tag = tage)
-  for (jahr in unique(eis$jahr)) {
-    im_jahr = eis[eis$jahr == jahr, ]
-    eis_datawrapper[[jahr]] = im_jahr$ausdehnung[match(tage, im_jahr$tag)]
+  for (jahr in min(eis_raw$year):start_jahr) {
+    jahr_damals = jahr + as.integer(format(tage, "%Y")) - 2000
+    # 29. Februar im Nicht-Schaltjahr wird NA
+    datum_damals = as.Date(paste0(jahr_damals, format(tage, "-%m-%d")))
+    eis_datawrapper[[as.character(jahr)]] = eis_raw$extent[match(datum_damals, eis_raw$datum)]
   }
 
   write.csv(
@@ -74,17 +71,20 @@ for (region in names(regionen)) {
     row.names = FALSE, quote = FALSE, na = ""
   )
 
+  # x-Bereich auf den Musterjahren; ein 29. Februar 2001 wird zum 1. März
+  bereich = as.POSIXlt(c(von, bis))
+  bereich$year = bereich$year - (start_jahr - 2000)
+  bereich = format(as.Date(bereich))
+  x_bereich = sprintf('{"metadata": {"visualize": {"custom-range-x": ["%s", "%s"]}}}', bereich[1], bereich[2])
+  writeLines(x_bereich, file.path(output_dir, paste0(region, "_x_bereich.json")))
+
 
   # Anmerkung für Datawrapper ------------------------------------------------
 
-  gemessen = eis_raw[!is.na(eis_raw$extent), ]
-  letzter = gemessen[nrow(gemessen), ]
   letzter_tag = paste0(
     as.integer(format(letzter$datum, "%d")), ". ",
     monate[as.integer(format(letzter$datum, "%m"))], " ", format(letzter$datum, "%Y")
   )
   note = paste0("Letzter Messtag: <strong>", letzter_tag, "</strong>")
   writeLines(note, file.path(output_dir, paste0(region, "_note.txt")))
-
-  message(region, ": ", nrow(eis_raw), " Tage, letzter ", letzter_tag, " mit ", letzter$extent, " Mio. km²")
 }

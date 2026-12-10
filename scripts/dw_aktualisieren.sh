@@ -1,15 +1,17 @@
 #!/usr/bin/env bash
 # Schiebt neue Daten und die Anmerkung in ein Datawrapper-Chart.
 # Veröffentlicht nur, was schon einmal veröffentlicht wurde: Das erste Mal
-# macht Robin im Editor, wenn der Titel steht.
+# passiert im Editor, wenn der Titel steht.
 #
-# Aufruf: scripts/dw_aktualisieren.sh <chart_id> <daten.csv> <anmerkung.txt>
+# Aufruf: scripts/dw_aktualisieren.sh <chart_id> <daten.csv> <anmerkung.txt> [einstellungen.json]
+# einstellungen.json: optional, Einstellungen, die mit den Daten wandern (Meereis: x-Bereich)
 # Braucht den API-Key in der Umgebungsvariable DW_KEY.
 set -euo pipefail
 
 chart_id="$1"
 daten="$2"
 anmerkung="$3"
+einstellungen="${4:-}"
 
 api="https://api.datawrapper.de/v3/charts/$chart_id"
 auth="Authorization: Bearer $DW_KEY"
@@ -31,6 +33,13 @@ curl --fail --silent --show-error --output /dev/null --request PATCH "$api" \
   --header "$auth" \
   --header "content-type: application/json" \
   --data "$notiz"
+
+if [ -n "$einstellungen" ]; then
+  curl --fail --silent --show-error --output /dev/null --request PATCH "$api" \
+    --header "$auth" \
+    --header "content-type: application/json" \
+    --data "@$einstellungen"
+fi
 
 veroeffentlicht=$(curl --fail --silent --show-error "$api" --header "$auth" | jq --raw-output '.publishedAt // empty')
 if [ -z "$veroeffentlicht" ]; then
