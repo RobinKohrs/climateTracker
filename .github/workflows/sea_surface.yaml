@@ -13,8 +13,10 @@ permissions:
   contents: write
 
 env:
-  CHART_ID: EsGwu
-  CSV: output/daily_sst/daily_sst.csv
+  # Chart-ID:CSV, Temperatur (EsGwu) und Abweichung (CFvbL)
+  CHARTS: >-
+    EsGwu:output/daily_sst/daily_sst.csv
+    CFvbL:output/daily_sst/daily_sst_anomalies.csv
 
 jobs:
   import-data:
@@ -35,15 +37,16 @@ jobs:
         env:
           DW_KEY: ${{ secrets.DW_KEY }}
         run: |
-          if curl --fail --silent --show-error "https://api.datawrapper.de/v3/charts/$CHART_ID/data" \
-              --header "Authorization: Bearer $DW_KEY" | cmp --silent - "$CSV"; then
-            echo "Keine neuen Daten"
-            echo "neu=false" >> "$GITHUB_OUTPUT"
-          else
-            echo "neu=true" >> "$GITHUB_OUTPUT"
-          fi
+          neu=false
+          for paar in $CHARTS; do
+            if ! curl --fail --silent --show-error "https://api.datawrapper.de/v3/charts/${paar%%:*}/data" \
+                --header "Authorization: Bearer $DW_KEY" | cmp --silent - "${paar#*:}"; then
+              neu=true
+            fi
+          done
+          echo "neu=$neu" >> "$GITHUB_OUTPUT"
 
-      # Erst pushen: Die Grafik liest die CSV von GitHub (externe Daten)
+      # Erst pushen: Die Grafiken lesen die CSV von GitHub (externe Daten)
       - name: Commit results
         run: |
           git config --local user.email "actions@github.com"
@@ -60,21 +63,27 @@ jobs:
         if: steps.daten.outputs.neu == 'true'
         env:
           DW_KEY: ${{ secrets.DW_KEY }}
-        run: scripts/dw_externe_daten.sh "$CHART_ID" "$CSV"
+        run: |
+          for paar in $CHARTS; do
+            scripts/dw_externe_daten.sh "${paar%%:*}" "${paar#*:}"
+          done
 
-      # Die zweite Grafik (Us8SE, Abweichung) gibt es nicht mehr.
-      # daily_sst_anomalies.csv wird weiter geschrieben, falls sie wiederkommt.
-      - name: Update notes and republish Datawrapper chart
+      # Eine Grafik, die noch nie veröffentlicht war, bleibt Entwurf
+      - name: Update notes and republish Datawrapper charts
         if: steps.daten.outputs.neu == 'true'
         env:
           DW_KEY: ${{ secrets.DW_KEY }}
         run: |
-          curl --fail --silent --show-error --output /dev/null --request PATCH \
-            --url "https://api.datawrapper.de/v3/charts/$CHART_ID" \
-            --header "Authorization: Bearer $DW_KEY" \
-            --header 'content-type: application/json' \
-            --data "{ \"metadata\": {\"annotate\": {\"notes\": \"Letzte Datenaktualisierung: $(date +'%d.%m.%Y')\"}}}"
+          for paar in $CHARTS; do
+            api="https://api.datawrapper.de/v3/charts/${paar%%:*}"
+            curl --fail --silent --show-error --output /dev/null --request PATCH --url "$api" \
+              --header "Authorization: Bearer $DW_KEY" \
+              --header 'content-type: application/json' \
+              --data "{ \"metadata\": {\"annotate\": {\"notes\": \"Letzte Datenaktualisierung: $(date +'%d.%m.%Y')\"}}}"
 
-          curl --fail --silent --show-error --output /dev/null --request POST \
-            --url "https://api.datawrapper.de/v3/charts/$CHART_ID/publish" \
-            --header "Authorization: Bearer $DW_KEY"
+            veroeffentlicht=$(curl --fail --silent --show-error "$api" --header "Authorization: Bearer $DW_KEY" | jq --raw-output '.publishedAt // empty')
+            if [ -n "$veroeffentlicht" ]; then
+              curl --fail --silent --show-error --output /dev/null --request POST --url "$api/publish" \
+                --header "Authorization: Bearer $DW_KEY"
+            fi
+          done

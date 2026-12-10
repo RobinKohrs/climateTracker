@@ -12,24 +12,24 @@ data$year = format(as.Date(data$date), "%Y")
 data$key = format(as.Date(data$date), "%m_%d")  # Add a key for month_dayInMonth
 unique_years = unique(data$year)
 
-# Create an empty data frame for the result
-result = data.frame(display_date = display_dates)
-
-# Loop through each year and add its `ano_91.20` column to the result
-for (year in unique_years) {
-  # Subset the data for the current year
-  year_data = data[data$year == year, ]
-
-  # Match the `ano_91.20` values to the display dates using the keys
-  merged_data = merge(data.frame(
-    display_key = display_keys,
-    display_date = display_dates
-  ),
-  data.frame(display_key = year_data$key, ano_91.20 = year_data$ano_91.20), by = "display_key", all.x = TRUE)
-
-  # Add the column to the result, named by the year
-  result[[year]] = merged_data$ano_91.20
+# One row per calendar day, one column per year
+build_result = function(value_col) {
+  result = data.frame(display_date = display_dates)
+  for (year in unique_years) {
+    year_data = data[data$year == year, ]
+    merged_data = merge(
+      data.frame(display_key = display_keys, display_date = display_dates),
+      data.frame(display_key = year_data$key, value = year_data[[value_col]]),
+      by = "display_key", all.x = TRUE
+    )
+    result[[year]] = merged_data$value
+  }
+  result
 }
+
+# ano_91-20: Abweichung vom Mittel 1991–2020, 2t: Temperatur in Grad (Kopf der Quelldatei)
+result_ano = build_result("ano_91.20")
+result_abs = build_result("X2t")
 
 # save the data
 output_dir = file.path("output/daily_global_anomaly")
@@ -37,8 +37,5 @@ if(!dir.exists(output_dir)){
   dir.create(output_dir, recursive = T)
 }
 
-
-
-
-output_file = file.path(output_dir, "daily_global_anomalies.csv")
-write.csv(result, output_file)
+write.csv(result_ano, file.path(output_dir, "daily_global_anomalies.csv"))
+write.csv(result_abs, file.path(output_dir, "daily_global_temperature.csv"))

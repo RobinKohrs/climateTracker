@@ -1,21 +1,16 @@
-# Meereis in Arktis und Antarktis: tägliche Ausdehnung
+# Meereis in Arktis und Antarktis: tägliche Ausdehnung, ein Jahr pro Linie
 #
 # Quelle: National Snow and Ice Data Center (NSIDC), Sea Ice Index, Version 4
 #   https://nsidc.org/data/g02135/versions/4
-#   Tageswerte:   .../<north|south>/daily/data/<N|S>_seaice_extent_daily_v4.0.csv
-#   Klimatologie: .../<N|S>_seaice_extent_climatology_1981-2010_v4.0.csv
+#   Tageswerte: .../<north|south>/daily/data/<N|S>_seaice_extent_daily_v4.0.csv
 #
 # Ausdehnung heißt: Fläche aller Rasterzellen, die zu mindestens 15 Prozent
-# mit Eis bedeckt sind. Mittel und üblicher Bereich 1981–2010 rechnet das
-# NSIDC selbst, hier wird nichts nachgerechnet.
+# mit Eis bedeckt sind. Bis Juli 1987 gibt es nur jeden zweiten Tag einen Wert.
 #
 # Nur Base R, damit der Workflow keine Pakete installieren muss.
 
 base_url = "https://noaadata.apps.nsidc.org/NOAA/G02135"
 output_dir = "output/meereis"
-
-# Die Grafik zeigt das laufende Jahr und die zwei davor
-jahre_im_bild = 2
 
 regionen = list(
   arktis = list(ordner = "north", kuerzel = "N"),
@@ -33,23 +28,14 @@ for (region in names(regionen)) {
   ordner = regionen[[region]]$ordner
   kuerzel = regionen[[region]]$kuerzel
   daten_url = sprintf("%s/%s/daily/data/%s_seaice_extent_daily_v4.0.csv", base_url, ordner, kuerzel)
-  klima_url = sprintf("%s/%s/daily/data/%s_seaice_extent_climatology_1981-2010_v4.0.csv", base_url, ordner, kuerzel)
 
   # Zwei Kopfzeilen (Namen, Einheiten); die sechste Spalte listet nur Quelldateien
   eis_raw = read.csv(daten_url, skip = 2, header = FALSE, strip.white = TRUE)[1:5]
   names(eis_raw) = c("year", "month", "day", "extent", "missing")
 
-  # Erste Zeile nennt nur den Zeitraum
-  klima = read.csv(klima_url, skip = 1, strip.white = TRUE, check.names = FALSE)
-
 
   # Prüfen -------------------------------------------------------------------
   # Lieber abbrechen, als kaputte Daten in eine Live-Grafik zu schieben
-
-  klima_spalten = c("DOY", "Average Extent", "10th", "90th")
-  if (!all(klima_spalten %in% names(klima))) {
-    stop(region, ": Spalten fehlen in der Klimatologie")
-  }
 
   eis_raw$datum = as.Date(sprintf("%d-%02d-%02d", eis_raw$year, eis_raw$month, eis_raw$day))
 
@@ -59,9 +45,7 @@ for (region in names(regionen)) {
     "Datum nicht lesbar" = !anyNA(eis_raw$datum),
     "Tage doppelt oder nicht sortiert" = all(diff(eis_raw$datum) > 0),
     "Ausdehnung fehlt" = !anyNA(eis_raw$extent),
-    "Ausdehnung außerhalb von 1 bis 25 Mio. km²" = all(eis_raw$extent > 1 & eis_raw$extent < 25),
-    "Klimatologie hat nicht 366 Tage" = identical(as.integer(klima$DOY), 1:366),
-    "Bereich der Klimatologie verdreht" = all(klima$`10th` < klima$`Average Extent` & klima$`Average Extent` < klima$`90th`)
+    "Ausdehnung außerhalb von 1 bis 25 Mio. km²" = all(eis_raw$extent > 1 & eis_raw$extent < 25)
   )
 
 
@@ -70,29 +54,21 @@ for (region in names(regionen)) {
   # An Tagen mit Datenlücken im Satellitenbild ist der Wert zu niedrig
   eis_raw$extent[eis_raw$missing > 0] = NA
 
+  # Alle Jahre auf ein Musterjahr gelegt, wie bei den Temperaturgrafiken
   eis = data.frame(
-    datum = eis_raw$datum,
-    ausdehnung_mio_km2 = eis_raw$extent,
-    tag_im_jahr = as.POSIXlt(eis_raw$datum)$yday + 1
+    tag = as.Date(paste0("2000-", format(eis_raw$datum, "%m-%d"))),
+    jahr = format(eis_raw$datum, "%Y"),
+    ausdehnung = eis_raw$extent
   )
-  zeile = match(eis$tag_im_jahr, klima$DOY)
-  eis$mittel_1981_2010 = klima$`Average Extent`[zeile]
-  eis$p10_1981_2010 = klima$`10th`[zeile]
-  eis$p90_1981_2010 = klima$`90th`[zeile]
 
-  gemessen = eis[!is.na(eis$ausdehnung_mio_km2), ]
-  letzter = gemessen[nrow(gemessen), ]
-  start = as.Date(sprintf("%d-01-01", as.integer(format(letzter$datum, "%Y")) - jahre_im_bild))
-  im_bild = eis[eis$datum >= start, ]
+  # Eine Zeile pro Kalendertag, eine Spalte pro Jahr; Spaltennamen sind die Linien im Chart
+  tage = seq(as.Date("2000-01-01"), as.Date("2000-12-31"), by = "day")
+  eis_datawrapper = data.frame(Tag = tage)
+  for (jahr in unique(eis$jahr)) {
+    im_jahr = eis[eis$jahr == jahr, ]
+    eis_datawrapper[[jahr]] = im_jahr$ausdehnung[match(tage, im_jahr$tag)]
+  }
 
-  # Spaltennamen sind die Schlüssel der Linien im Chart, nicht umbenennen
-  eis_datawrapper = data.frame(
-    Datum = im_bild$datum,
-    Ausdehnung = im_bild$ausdehnung_mio_km2,
-    Mittel = im_bild$mittel_1981_2010,
-    Unten = im_bild$p10_1981_2010,
-    Oben = im_bild$p90_1981_2010
-  )
   write.csv(
     eis_datawrapper, file.path(output_dir, paste0(region, "_datawrapper.csv")),
     row.names = FALSE, quote = FALSE, na = ""
@@ -101,20 +77,14 @@ for (region in names(regionen)) {
 
   # Anmerkung für Datawrapper ------------------------------------------------
 
+  gemessen = eis_raw[!is.na(eis_raw$extent), ]
+  letzter = gemessen[nrow(gemessen), ]
   letzter_tag = paste0(
     as.integer(format(letzter$datum, "%d")), ". ",
     monate[as.integer(format(letzter$datum, "%m"))], " ", format(letzter$datum, "%Y")
   )
-  note = paste0(
-    "Letzter Messtag: <strong>", letzter_tag, "</strong>. Der übliche Bereich ",
-    "umfasst die mittleren 80 Prozent der Werte, die an diesem Kalendertag ",
-    "in den Jahren 1981 bis 2010 gemessen wurden."
-  )
+  note = paste0("Letzter Messtag: <strong>", letzter_tag, "</strong>")
   writeLines(note, file.path(output_dir, paste0(region, "_note.txt")))
 
-  message(
-    region, ": ", nrow(eis), " Tage, letzter ", letzter_tag, " mit ",
-    letzter$ausdehnung_mio_km2, " Mio. km² (Mittel 1981–2010: ",
-    letzter$mittel_1981_2010, ")"
-  )
+  message(region, ": ", nrow(eis_raw), " Tage, letzter ", letzter_tag, " mit ", letzter$extent, " Mio. km²")
 }

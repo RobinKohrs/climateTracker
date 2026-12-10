@@ -1,7 +1,6 @@
-# Grafiken: Datum im Tooltip für Lufttemperatur, Meeresoberfläche und CO₂
-# Charts:  https://app.datawrapper.de/chart/yOtYK/ (Lufttemperatur pro Tag)
-#          https://app.datawrapper.de/chart/EsGwu/ (Meeresoberfläche pro Tag)
-#          https://app.datawrapper.de/chart/NG0V1/ (CO₂ pro Monat)
+# Grafiken: Datum im Tooltip für CO₂
+# Chart:   https://app.datawrapper.de/chart/NG0V1/ (CO₂ pro Monat)
+# Die Tagesgrafiken setzt R/dw_tageskurven.R mit.
 # Ordner:  287864
 #
 # Die Grafiken sind im Editor gebaut oder dort weiterbearbeitet. Dieses
@@ -14,11 +13,8 @@ devtools::load_all("/Users/rk/projects/personal/r/dw")
 api_key <- dw_key_dst()
 
 # Ohne eigenes Format übernimmt der Tooltip das der Achse, also oft nur den
-# Monat oder das Jahr. Bei den Tagesgrafiken kein Jahr: Jede Linie ist ein
-# Jahr, die Achse ein Musterjahr.
+# Monat oder das Jahr.
 formate <- c(
-  yOtYK = "D. MMMM",
-  EsGwu = "D. MMMM",
   NG0V1 = "MMMM YYYY"
 )
 
