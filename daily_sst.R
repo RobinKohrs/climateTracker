@@ -36,5 +36,6 @@ if(!dir.exists(output_dir)){
   dir.create(output_dir, recursive = T)
 }
 
-write.csv(result_sst, file.path(output_dir, "daily_sst.csv"))
-write.csv(result_ano, file.path(output_dir, "daily_sst_anomalies.csv"))
+# Fehlende Tage leer lassen: "NA" liest Datawrapper als Text, die Linie reißt dann ab
+write.csv(result_sst, file.path(output_dir, "daily_sst.csv"), na = "")
+write.csv(result_ano, file.path(output_dir, "daily_sst_anomalies.csv"), na = "")
