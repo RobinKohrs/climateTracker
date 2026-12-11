@@ -1,7 +1,7 @@
 # Grafiken: Datum im Tooltip für CO₂
 # Chart:   https://app.datawrapper.de/chart/NG0V1/ (CO₂ pro Monat)
 # Die Tagesgrafiken setzt R/dw_tageskurven.R mit.
-# Ordner:  287864
+# Ordner:  467773 (ClimateTracker/Treibhausgase)
 #
 # Die Grafiken sind im Editor gebaut oder dort weiterbearbeitet. Dieses
 # Skript setzt je Grafik ein einziges Feld und veröffentlicht neu.

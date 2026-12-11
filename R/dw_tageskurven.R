@@ -5,7 +5,7 @@
 #          https://app.datawrapper.de/chart/CFvbL/ (Meeresoberfläche, Abweichung)
 #          https://app.datawrapper.de/chart/ilzgs/ (Meereis Arktis)
 #          https://app.datawrapper.de/chart/JBqMd/ (Meereis Antarktis)
-# Ordner:  287864
+# Ordner:  467771 (ClimateTracker/Temperatur), 467772 (ClimateTracker/Meereis)
 #
 # Setzt Farben, Linien, Achsen, Quelle und die Buttons zwischen Temperatur und
 # Abweichung. Titel und Untertitel bleiben, wie sie im Editor stehen.

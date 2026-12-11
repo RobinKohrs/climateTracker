@@ -9,8 +9,8 @@ devtools::load_all("/Users/rk/projects/personal/r/dw")
 
 api_key <- dw_key_dst()
 
-# Ordner der übrigen Climate-Tracker-Grafiken (z. B. EsGwu, yOtYK)
-dw_dir <- 287864
+# ClimateTracker/Treibhausgase
+dw_dir <- 467773
 
 # Theme und Sprache von der Meerestemperatur-Grafik desselben Projekts
 vorlage <- dw_get_chart("EsGwu", api_key)

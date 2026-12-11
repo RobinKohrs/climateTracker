@@ -1,6 +1,6 @@
 # Grafik: Methan in der Luft, weltweites Monatsmittel
 # Chart:  https://app.datawrapper.de/chart/wulBt/
-# Ordner: 287864
+# Ordner: 467773 (ClimateTracker/Treibhausgase)
 #
 # Legt die Grafik an und setzt Stil und Texte. Die laufenden Daten-Updates
 # macht danach .github/workflows/methan.yaml.
@@ -12,7 +12,7 @@ devtools::load_all("/Users/rk/projects/personal/r/dw")
 source("~/projects/colors/exports/palette.R")
 
 api_key <- dw_key_dst()
-dw_dir <- 287864
+dw_dir <- 467773
 key <- "methan_global"
 
 # Theme und Sprache von der Meerestemperatur-Grafik im selben Ordner
@@ -34,7 +34,7 @@ farbe_pause <- ressort$kontext
 
 # Texte ----------------------------------------------------------------------
 
-# Platzhalter, den Titel tippt Robin im Editor
+# Platzhalter, der echte Titel kommt im Editor
 titel <- "Methan, Titel kommt noch"
 
 intro <- paste0(
@@ -109,7 +109,7 @@ metadata <- list(
 
 # Anlegen oder aktualisieren -------------------------------------------------
 
-# Nach dem ersten Lauf gehören Titel und Untertitel Robin
+# Gibt es das Chart schon, bleiben Titel und Untertitel, wie sie im Editor stehen
 gibt_es_schon <- !is.null(dw_folder_key_index(dw_dir, api_key)[[key]])
 if (gibt_es_schon) {
   titel <- NULL
@@ -124,7 +124,7 @@ chart_id <- dw_create_or_update(
   data = ch4_dw,
   metadata = metadata,
   theme = vorlage$theme,
-  # Robin veröffentlicht selbst, sobald der Titel steht
+  # veröffentlicht wird im Editor, sobald der Titel steht
   publish = FALSE,
   api_key = api_key,
   script = "R/dw_methan.R"

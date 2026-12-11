@@ -19,7 +19,7 @@ Datawrapper-Grafiken zu den wichtigsten Kennzahlen des Weltklimas. GitHub Action
 | Abstand zu 1,5 Grad | [jqudr](https://app.datawrapper.de/chart/jqudr/) | ERA5, Copernicus | `erwaermung_1_5_grad.R` | `R/dw_erwaermung_1_5_grad.R` | `erwaermung_1_5_grad.yaml` | monatlich |
 | Luft und Meer im Vergleich | [V7D7z](https://app.datawrapper.de/chart/V7D7z/) | ERA5, Copernicus | `luft_und_meer.R` | `R/dw_luft_und_meer.R` | `luft_und_meer.yaml` | monatlich |
 
-Die Grafiken liegen in Datawrapper im Ordner „ClimateTracker“ (287864). Der Ordner liegt seit 30. November 2026 in Robins privatem Bereich, nicht mehr im Team „Der Standard“. Nur OAVPA liegt außerhalb davon, weiter im Team.
+Die Grafiken liegen in Datawrapper im Ordner „ClimateTracker“ (287864), in Unterordnern nach Thema: Temperatur (467771), Meereis (467772), Treibhausgase (467773), El Niño (467774); Kopien und leere Entwürfe in `_archive` (454038). Die `dw_*.R`-Skripte suchen ihre Grafik per Schlüssel nur im eigenen Unterordner. Der Ordner liegt seit 30. November 2026 in Robins privatem Bereich, nicht mehr im Team „Der Standard“. Nur OAVPA liegt außerhalb davon, weiter im Team.
 
 ## Wie ein Update abläuft
 

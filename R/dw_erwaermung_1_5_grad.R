@@ -1,6 +1,6 @@
 # Grafik: Wie nah die Welt an 1,5 Grad ist (Monatswerte, November 2026 markiert)
 # Chart:  https://app.datawrapper.de/chart/jqudr/
-# Ordner: 287864
+# Ordner: 467771 (ClimateTracker/Temperatur)
 #
 # Legt die Grafik an und setzt Stil und Texte. Die laufenden Daten-Updates
 # macht danach .github/workflows/erwaermung_1_5_grad.yaml.
@@ -12,7 +12,7 @@ devtools::load_all("/Users/rk/projects/personal/r/dw")
 source("~/projects/colors/exports/palette.R")
 
 api_key <- dw_key_dst()
-dw_dir <- 287864
+dw_dir <- 467771
 key <- "erwaermung_1_5_grad"
 
 # Theme und Sprache von der Meerestemperatur-Grafik im selben Ordner
